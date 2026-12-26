@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — release candidate
+- Direct multi-page A4 PDF export with optional logo; enhanced print styling and buyer/route/specification details.
+- Linked buyer, supplier, product and shipment IDs, buyer-wise quotes and planned shipment generation from accepted quotes.
+- Protected linked record deletion and duplicate detection.
+- Strict backup validation and schema migration, optional encrypted backups.
+- Improved dashboard and responsive styling.
+- 32 automated tests; PDF sample rendered. Browser/mobile visual verification still pending.
+
 ## 0.2.0 — release candidate
 - Added multi-item cost-based quote engine, currency risk buffer, fixed and revenue-based charges.
 - Added local contact and product records, quote histories/status and manual shipment records.

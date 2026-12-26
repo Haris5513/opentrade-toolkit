@@ -6,6 +6,17 @@ An offline-first, dependency-free export operations workspace for small exporter
 
 Download and extract the repository, then open `index.html` in a modern browser. Alternatively serve the directory with any static web server. There are no required dependencies or accounts; browser storage may be restricted for local files. A separate single-file build can also be opened offline.
 
+## What changed in v0.3.0
+
+- Built-in paginated A4 quotation and proforma draft PDF download; optional logo, buyer contact, commercial route and product packing/specifications. Browser print remains available for Unicode and alternative layouts.
+- Linked buyer, product, supplier and shipment records using stable IDs. An accepted saved quotation can prepare a planned shipment; it is not automatically booked. Buyer-wise quote filtering and due follow-ups.
+- Record duplicate checks and deletion guards for linked records. Existing quotation snapshots are not retroactively changed when master records change.
+- Validated schema 2 to schema 3 migration, duplicate IDs and invalid quote checks, protected recovery on invalid stored data, optional AES-GCM encrypted backup with PBKDF2-SHA256 (600,000 iterations). Browser storage itself remains plaintext.
+
+## Upgrade from v0.2.0
+
+Export a JSON backup first. Replace the root application files and new modules together, on the same origin, then reload. The v0.2.0 local storage key is retained and existing valid records are migrated in memory. Save to persist the new schema. Older stale links are cleared during migration while display snapshots are preserved. Alternatively import the prior backup in Settings. Do not downgrade a v3 backup into v0.2.0.
+
 ## Modules
 
 - Overview: buyers, suppliers, products, quotations, shipment status and accepted quote value grouped by currency.
@@ -30,7 +41,7 @@ Saved product prices have an explicit cost currency and must match the quotation
 
 ## Data & security
 
-The application stores data in local browser storage only when a save action is used. It has no account, encryption, multi-user support, server-side access controls, automatic backup, or live rates. Browser storage may be cleared, may be unavailable, and can be visible to other people sharing your browser/device. Export encrypted/off-device backups independently if needed. JSON backups and internal CSV contain potentially sensitive buyer details and costs. Keep them private. Do not upload these data files to GitHub. Use fictional demo inputs.
+The application stores data in local browser storage only when a save action is used. Browser storage is not encrypted. It has no account, multi-user support, server-side access controls, automatic backup, or live rates. Encrypted export requires a supported secure context, a 12–256 character passphrase and Web Crypto; keep the passphrase safely. It cannot be recovered. Browser storage may be cleared, may be unavailable, and can be visible to other people sharing your browser/device. Export encrypted/off-device backups independently if needed. JSON backups and internal CSV contain potentially sensitive buyer details and costs. Keep them private. Do not upload these data files to GitHub. Use fictional demo inputs.
 
 ## Tests
 
@@ -40,11 +51,11 @@ Requires Node.js 18+ only for automated tests.
 node --test tests/*.test.cjs
 ```
 
-Tests cover legacy and suite calculation, quote pricing, freight, CSV escaping, backup validation, and simulated DOM workflows. A real-browser visual/print check is still required before public production use.
+Tests cover legacy and suite calculations, quote pricing, freight, CSV escaping, validated migration, record links, PDF structure and encrypted backup round-trip, and simulated DOM workflows. The direct PDF sample was rendered and inspected. Full real-browser UI, logo upload, browser print, encrypted backup UI and mobile visual verification remain required before production use. The direct PDF uses basic Latin text; non-Latin text requires browser printing.
 
 ## Release status
 
-v0.2.0 release candidate. The proposed MIT license and attribution should be approved before public release. No adoption metrics or community contributors are claimed. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+v0.3.0 release candidate. The proposed MIT license and attribution should be approved before public release. No adoption metrics or community contributors are claimed. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
