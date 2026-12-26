@@ -1,10 +1,10 @@
-# Upgrade instructions — OpenTrade Suite v0.3.0
+# OpenTrade Suite v0.4.0 — upgrade from v0.3.x
 
-1. Export your v0.2.0 JSON backup and store it privately.
-2. At the root of the existing GitHub repository, replace the following files together: index.html, styles.css, suite-core.js, suite.js, README.md, CHANGELOG.md, SECURITY.md, PUBLISHING.md. Add suite-pdf.js, suite-security.js and UPGRADE.md to the same root. Do not upload the ZIP itself as source.
-3. In the existing tests folder, replace suite-ui.test.cjs and add v03.test.cjs. Keep all other tests and the legacy directory.
-4. Keep the current GitHub Actions workflow; it should automatically run all 32 tests after the commits. Wait until the Pages deployment and tests finish.
-5. Open the site at the same origin and hard refresh. Your valid v0.2.0 data migrates when opened, and is saved in schema 3 on subsequent saves. If it cannot load, do not clear the old data — restore a tested backup.
-6. Run a fictional test quotation, PDF download, buyer linkage, shipment planning, and encrypted backup restore. Test mobile layout and browser printing. Publish a v0.3.0 pre-release only after verification.
+1. Export a private JSON or encrypted backup from the live app first. Never upload backups to the public repository.
+2. Extract the v0.4.0 update ZIP. Upload all ten top-level files together to the root of the existing repository. Do not upload the ZIP itself or the tests directory at the root.
+3. Inside the existing GitHub tests directory, upload v031.test.cjs and v04.test.cjs. Keep the other tests and legacy files and the existing GitHub Actions workflow.
+4. Wait for successful Pages deployment and automated tests. Hard refresh at the same URL. The storage key and schema 3 are retained; old optional fields default to blank, and no records are preloaded for new visitors.
+5. Confirm the quotation history and backup restore, then create a fictional test quotation. Configure a sample seller, enter valid packing weights, and test preview, quotation PDF, draft proforma PDF, browser printing and manual download fallback. Confirm one saved quotation remains unchanged when editing its working draft.
+6. Publish v0.4.0 as a pre-release only after browser testing.
 
-The test backup supplied by the project owner validated for migration; it is not included in public source or this bundle.
+Direct PDF uses basic Latin text; browser print is the multilingual path, subject to installed fonts. Proforma drafts derive a separate PI reference from the quotation number. The draft is not an issued invoice. Autosave is on by default for quote field changes (working draft only); saved quotation history changes only on Save quotation. Browser storage remains unencrypted and is not a backup. No cloud login or sync is included. The approved design preview has been adapted to the existing functional workflow; no private test records or business credentials are included.

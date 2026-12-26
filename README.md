@@ -6,6 +6,15 @@ An offline-first, dependency-free export operations workspace for small exporter
 
 Download and extract the repository, then open `index.html` in a modern browser. Alternatively serve the directory with any static web server. There are no required dependencies or accounts; browser storage may be restricted for local files. A separate single-file build can also be opened offline.
 
+## What changed in v0.4.0
+
+- Professional dark teal workspace and refined document output.
+- New optional seller registration, bank and signatory fields; packing and weight details, actual expiry date, proforma draft reference, amount in words, demo watermark.
+- Persistent PDF preview with Save PDF/Open PDF fallback; clear save/error notifications.
+- Working quotation draft auto-save, separate from saved quotation history. No user data or demo records in a new installation. The example can be loaded explicitly.
+- Local browser data remains unencrypted; export private backups regularly. Browser print is recommended for multilingual documents; direct PDF supports basic Latin only.
+- 44 automated tests passed; live browser and mobile verification still required.
+
 ## What changed in v0.3.0
 
 - Built-in paginated A4 quotation and proforma draft PDF download; optional logo, buyer contact, commercial route and product packing/specifications. Browser print remains available for Unicode and alternative layouts.
@@ -55,7 +64,7 @@ Tests cover legacy and suite calculations, quote pricing, freight, CSV escaping,
 
 ## Release status
 
-v0.3.0 release candidate. The proposed MIT license and attribution should be approved before public release. No adoption metrics or community contributors are claimed. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+v0.4.0 release candidate. The proposed MIT license and attribution should be approved before public release. No adoption metrics or community contributors are claimed. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
