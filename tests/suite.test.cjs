@@ -1,0 +1,13 @@
+const test=require("node:test"),a=require("node:assert/strict"),T=require("../suite-core.js");
+const q=()=>({...T.freshQuote(),base:"INR",currency:"USD",rate:80,contingency:0,method:"margin",target:20,lines:[{...T.freshLine(),product:"A",quantity:100,purchase:40,pack:5}],inland:500});
+test("single-line result matches v0.1",()=>{let r=T.calc(q());a.equal(r.totalCost,5000);a.equal(r.total,79);a.ok(r.margin>=20);});
+test("multi-line allocation reconciles",()=>{const v=q();v.lines.push({...T.freshLine(),product:"B",quantity:20,purchase:30});let r=T.calc(v);a.equal(r.totalCost,5600);a.ok(Math.abs(r.rows.reduce((n,x)=>n+x.allocatedCost,0)-r.totalCost)<1e-8);a.equal(Math.round(r.rows.reduce((n,x)=>n+x.amount,0)*100)/100,r.total);});
+test("commission and FX buffer preserve target",()=>{let r=T.calc({...q(),commission:5,bankPct:2,fxBuffer:3});a.ok(r.margin>=20);a.equal(r.effectiveRate,77.6);a.ok(r.revenueFees>0);});
+test("markup on cost accounts for revenue charges",()=>{let r=T.calc({...q(),method:"markup",target:20,commission:5});a.ok(r.markup>=20);});
+test("invalid fee/margin combination blocked",()=>a.throws(()=>T.calc({...q(),target:90,commission:10})));
+test("same currency bypasses FX input",()=>a.equal(T.calc({...q(),currency:"INR",rate:"",fxBuffer:10}).effectiveRate,1));
+test("freight volumetric and weight constraints",()=>{let r=T.logistics({length:100,width:100,height:100,count:5,kg:1500,minimum:1,lclRate:100,lclFixed:20,capacity:4,payload:5000,fclRate:1000,fclFixed:100});a.equal(r.cbm,5);a.equal(r.weight,7500);a.equal(r.wm,7.5);a.equal(r.lcl,770);a.equal(r.containers,2);a.equal(r.fcl,2100);});
+test("backup restore and malicious image rejected",()=>{let s=T.defaultState();s.settings.logo="javascript:alert(1)";s.products.push({name:"A",purchase:20});s.quotes.push(q());let r=T.restore(JSON.parse(JSON.stringify(s)));a.equal(r.settings.logo,"");a.equal(r.products[0].name,"A");a.equal(T.calc(r.quotes[0]).total,79);a.throws(()=>T.restore({schema:1}));});
+test("quotation numbering collision avoided",()=>{let s=T.defaultState();s.quotes.push({number:"OT-00001"});a.equal(T.nextNumber(s),"OT-00002");});
+test("CSV formula safe",()=>a.ok(T.csv([["=1+1"]]).startsWith('"\'=1+1"')));
+test("invalid values and empty costs rejected",()=>{for(const d of [{rate:""},{rate:0},{commission:100},{target:100},{lines:[]}])a.throws(()=>T.calc({...q(),...d}));});

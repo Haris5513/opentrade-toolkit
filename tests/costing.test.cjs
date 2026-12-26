@@ -1,0 +1,11 @@
+const test=require("node:test"),assert=require("node:assert/strict"),{calculate,toCSV}=require("../costing.js");
+const base={quantity:100,base:"INR",quote:"USD",rate:80,purchase:40,packaging:5,inland:500,freight:0,handling:0,insurance:0,other:0,contingency:0,method:"margin",target:20};
+test("margin calculation and quote rounding",()=>{const v=calculate(base);assert.equal(v.cost,5000);assert.equal(v.unitPrice,.79);assert.equal(v.total,79);assert.equal(v.revenue,6320);assert.ok(v.margin>=20);});
+test("markup differs from margin",()=>{const v=calculate({...base,method:"markup",target:20});assert.equal(v.unitPrice,.75);assert.equal(v.total,75);assert.equal(v.markup,20);assert.ok(v.margin<20);});
+test("same currency ignores foreign rate",()=>{const v=calculate({...base,quote:"INR",rate:""});assert.equal(v.rate,1);assert.equal(v.unitPrice,62.5);});
+test("contingency applied to subtotal",()=>{const v=calculate({...base,contingency:10});assert.equal(v.cost,5500);assert.equal(v.buffer,500);});
+test("three decimal OMR price",()=>{const v=calculate({...base,quote:"OMR",rate:200});assert.equal(v.unitPrice,.313);assert.equal(v.total,31.3);});
+test("fractional quantity total equals rounded quoted extension",()=>{const v=calculate({...base,quantity:12.5});assert.equal(v.total,Math.round(v.unitPrice*12.5*100)/100);});
+test("invalid targets, quantities and rates rejected",()=>{for(const data of [{target:100},{quantity:0},{rate:0},{rate:""},{purchase:-1},{freight:"NaN"},{method:"bad"},{base:"XYZ"}])assert.throws(()=>calculate({...base,...data}));});
+test("zero total cost rejected",()=>assert.throws(()=>calculate({...base,purchase:0,packaging:0,inland:0})));
+test("CSV escapes formula prefixes and quotes",()=>{assert.equal(toCSV([["=SUM(1,2)",'a"b',"normal"]]),"\"'=SUM(1,2)\",\"a\"\"b\",\"normal\"\r\n");assert.ok(toCSV([["  +cmd"]]).includes("'  +cmd"));});
