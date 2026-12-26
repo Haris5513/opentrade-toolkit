@@ -18,3 +18,14 @@ test("suite UI navigation, editing, storage and printing with simulated DOM",()=
  run('go("shipments");action("newRecord",{});editRecord.ref="TEST-1";action("saveRecord",{});');a.equal(run("state.shipments.length"),1);
  run('go("settings");state.settings.company="Test company";action("saveSettings",{});');a.match([...storage.values()][0],/Test company/);
 });
+test("v0.3 linked record actions and buyer filtering",()=>{
+ const read=n=>fs.readFileSync(path.join(__dirname,"..",n),"utf8"),T=require("../suite-core.js"),els={};
+ class El{constructor(){this.dataset={};this.handlers={};this.classList={toggle(){}};this.value="";this.textContent="";this.innerHTML="";}addEventListener(k,f){this.handlers[k]=f;}setAttribute(){}removeAttribute(){}}
+ const c=vm.createContext({TradeSuite:T,document:{getElementById:k=>els[k]||(els[k]=new El()),querySelectorAll:()=>[]},localStorage:{getItem:()=>null,setItem:()=>{}},confirm:()=>true,Intl,Date});
+ vm.runInContext(read("suite.js"),c);const run=s=>vm.runInContext(s,c);
+ run('state.buyers.push(T.cleanRecord("buyers",{name:"Demo Buyer",country:"UAE",email:"buyer@example.com"}));go("buyers");action("buyerNewQuote",{dataset:{id:state.buyers[0].id}});q.lines[0].product="Mango";q.lines[0].purchase=30;q.rate=85;q.status="Accepted";q.destinationPort="Jebel Ali";action("saveQuote",{})');
+ a.equal(run("state.quotes[0].buyerEmail"),"buyer@example.com");
+ run('action("planShipment",{})');a.equal(run("page"),"shipments");a.equal(run("editRecord.destination"),"Jebel Ali");
+ run('action("saveRecord",{})');a.equal(run("state.shipments.length"),1);
+ run('go("buyers");action("buyerQuotes",{dataset:{id:state.buyers[0].id}})');a.equal(run("filteredQuotes().length"),1);
+});
